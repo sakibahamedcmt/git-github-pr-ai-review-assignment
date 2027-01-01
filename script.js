@@ -7,7 +7,36 @@ const completedTasks = document.getElementById("completedTasks");
 const emptyMessage = document.getElementById("emptyMessage");
 
 // Load tasks from localStorage
-let tasks = JSON.parse(localStorage.getItem("tasks")) || [];
+// Load and validate tasks from localStorage
+function loadTasks() {
+    try {
+        const storedTasks = localStorage.getItem("tasks");
+
+        if (!storedTasks) {
+            return [];
+        }
+
+        const parsedTasks = JSON.parse(storedTasks);
+
+        if (!Array.isArray(parsedTasks)) {
+            return [];
+        }
+
+        return parsedTasks.filter((task) => {
+            return (
+                task &&
+                typeof task.id === "number" &&
+                typeof task.text === "string" &&
+                typeof task.completed === "boolean"
+            );
+        });
+    } catch (error) {
+        console.error("Failed to load tasks:", error);
+        return [];
+    }
+}
+
+let tasks = loadTasks();
 
 // Save tasks
 function saveTasks() {
